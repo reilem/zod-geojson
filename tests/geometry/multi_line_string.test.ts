@@ -99,6 +99,29 @@ describe("GeoJSONMultiLineString", () => {
         });
     });
 
+    it("does not allow a multi-line string with an empty inner line", () => {
+        failGeoJSONMultiLineStringTest({ type: "MultiLineString", coordinates: [[]] });
+        expect(
+            GeoJSONMultiLineStringSchema.safeParse({
+                type: "MultiLineString",
+                coordinates: [[]],
+                bbox: [0, 0, 1, 1],
+            }).success,
+        ).toBe(false);
+        expect(
+            GeoJSONMultiLineStringSchema.safeParse({
+                type: "MultiLineString",
+                coordinates: [
+                    [],
+                    [
+                        [0, 0],
+                        [1, 1],
+                    ],
+                ],
+                bbox: [0, 0, 1, 1],
+            }).success,
+        ).toBe(false);
+    });
     it("does not allow a 1D multi-line string", () => {
         failGeoJSONMultiLineStringTest({ type: "MultiLineString", coordinates: [[[0.0], [1.0]]] });
     });

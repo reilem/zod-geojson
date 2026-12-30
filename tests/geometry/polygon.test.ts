@@ -109,6 +109,13 @@ describe("GeoJSONPolygon", () => {
         });
     });
 
+    it("does not allow a polygon with an empty linear ring", () => {
+        failGeoJSONPolygonTest({ type: "Polygon", coordinates: [[]] });
+        expect(GeoJSONPolygonSchema.safeParse({ type: "Polygon", coordinates: [[]] }).success).toBe(false);
+        expect(GeoJSONPolygonSchema.safeParse({ type: "Polygon", coordinates: [[]], bbox: [0, 0, 1, 1] }).success).toBe(
+            false,
+        );
+    });
     it("does not allow a 1D polygon", () => {
         failGeoJSONPolygonTest({ type: "Polygon", coordinates: [[[0.0], [1.0], [0.0], [0.0]]] });
     });

@@ -103,6 +103,24 @@ describe("GeoJSONMultiPolygon", () => {
         });
     });
 
+    it("does not allow a multi-polygon with empty inner coordinate arrays", () => {
+        failGeoJSONMultiPolygonTest({ type: "MultiPolygon", coordinates: [[[]]] });
+        expect(GeoJSONMultiPolygonSchema.safeParse({ type: "MultiPolygon", coordinates: [[[]]] }).success).toBe(false);
+        expect(
+            GeoJSONMultiPolygonSchema.safeParse({
+                type: "MultiPolygon",
+                coordinates: [[]],
+                bbox: [0, 0, 1, 1],
+            }).success,
+        ).toBe(false);
+        expect(
+            GeoJSONMultiPolygonSchema.safeParse({
+                type: "MultiPolygon",
+                coordinates: [[[]]],
+                bbox: [0, 0, 1, 1],
+            }).success,
+        ).toBe(false);
+    });
     it("does not allow a 1D multi-polygon", () => {
         failGeoJSONMultiPolygonTest({ type: "MultiPolygon", coordinates: [[[[0.0], [1.0], [0.0], [0.0]]]] });
     });
