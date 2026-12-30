@@ -15,6 +15,9 @@ export const getInvalidMultiPolygonLinearRingIssue = (ctx: z.core.ParsePayload):
 });
 
 function validLinearRing(linearRing: number[][]): boolean {
+    if (linearRing.length < 4) {
+        return false;
+    }
     const firstPosition = linearRing[0];
     const lastPosition = linearRing[linearRing.length - 1];
     return firstPosition.every((value, index) => value === lastPosition[index]);

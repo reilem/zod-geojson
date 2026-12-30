@@ -41,11 +41,6 @@ export function validBBoxForPositionList({ bbox, coordinates }: ValidatableList)
     if (bbox == null) return true;
     if (coordinates == null) return false;
 
-    const dimension = coordinates[0].length;
-    if (bbox.length !== dimension * 2) {
-        return false;
-    }
-
     return bboxEquals(bbox, updateBBoxForPositionList([], coordinates));
 }
 
@@ -58,10 +53,6 @@ export function validBBoxForPositionGrid({ bbox, coordinates }: ValidatableGrid)
     if (bbox == null) return true;
     if (coordinates == null) return false;
 
-    const dimension = coordinates[0][0].length;
-    if (bbox.length !== 2 * dimension) {
-        return false;
-    }
     return bboxEquals(bbox, updateBBoxForPositionGrid([], coordinates));
 }
 
@@ -73,11 +64,6 @@ export function validBBoxForPositionGrid({ bbox, coordinates }: ValidatableGrid)
 export function validBBoxForPositionGridList({ bbox, coordinates }: ValidatableGridList): boolean {
     if (bbox == null) return true;
     if (coordinates == null) return false;
-
-    const dimension = coordinates[0][0][0].length;
-    if (bbox.length !== 2 * dimension) {
-        return false;
-    }
 
     return bboxEquals(bbox, updateBBoxForPositionGridList([], coordinates));
 }
@@ -161,11 +147,15 @@ function updateBBoxForPosition(currentBBox: number[], position?: number[] | null
 }
 
 function mergeBBoxs(bboxs: number[][]): number[] {
-    const dimension = bboxs[0].length / 2;
+    const nonEmpty = bboxs.filter((bbox) => bbox.length > 0);
+    if (nonEmpty.length === 0) {
+        return [];
+    }
+    const dimension = nonEmpty[0].length / 2;
     const mergedBBox = [];
     for (let i = 0; i < dimension; i++) {
-        mergedBBox[i] = Math.min(...bboxs.map((bbox) => bbox[i]));
-        mergedBBox[i + dimension] = Math.max(...bboxs.map((bbox) => bbox[i + dimension]));
+        mergedBBox[i] = Math.min(...nonEmpty.map((bbox) => bbox[i]));
+        mergedBBox[i + dimension] = Math.max(...nonEmpty.map((bbox) => bbox[i + dimension]));
     }
     return mergedBBox;
 }
